@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reviewsmith"
+version = "0.1.0"
+description = "Turn a local business's public reviews and branding into a ready-to-show website mockup and pitch."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+reviewsmith = "reviewsmith.cli:main"
+
+[tool.setuptools]
+packages = ["reviewsmith"]
