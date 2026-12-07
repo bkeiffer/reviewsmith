@@ -1,0 +1,66 @@
+{
+  "slug": "brightpath-landscaping",
+  "business_name": "Brightpath Landscaping",
+  "trade": "landscaping",
+  "city": "Silver Creek Township",
+  "phone": "(555) 010-0167",
+  "public_email": null,
+  "website": null,
+  "facebook_url": null,
+  "tagline": "Lawns, gardens, and clean edges in Silver Creek Township",
+  "service_area": "Silver Creek Township and the orchard road",
+  "address": "7 Demonstration Lane, Silver Creek Township",
+  "hours": "Tue-Sat 8am-4pm",
+  "brand": {
+    "logo": null,
+    "logo_source": null,
+    "colors": {
+      "primary": "#166534",
+      "soft": "#e8f6ec",
+      "accent": "#ca8a04"
+    },
+    "colors_source": "sample palette for this fictional example"
+  },
+  "rating": {
+    "value": 4.9,
+    "count": 18,
+    "source": "Sample listing",
+    "url": "https://example.com/listings/brightpath-landscaping"
+  },
+  "other_ratings": [],
+  "reviews": [
+    {
+      "quote": "They redid the front beds and now the whole street looks better. Clean work and they hauled the debris away.",
+      "name": "Nina T.",
+      "source": "Sample review",
+      "url": "https://example.com/listings/brightpath-landscaping",
+      "date": "May 2026"
+    },
+    {
+      "quote": "Weekly mowing has been on schedule all season. They even trimmed around the mailbox without being asked.",
+      "name": "George L.",
+      "source": "Sample review",
+      "url": "https://example.com/listings/brightpath-landscaping",
+      "date": "Aug 2026"
+    },
+    {
+      "quote": "Quoted a simple drip-irrigation fix instead of a full system replacement. That honesty is why we kept them.",
+      "name": "Asha B.",
+      "source": "Sample review",
+      "url": "https://example.com/listings/brightpath-landscaping",
+      "date": "Mar 2026"
+    }
+  ],
+  "services": [
+    "Weekly lawn care",
+    "Mulch and seasonal planting",
+    "Irrigation repair",
+    "Hedge and tree trimming",
+    "Yard cleanup"
+  ],
+  "sources": [
+    "https://example.com/listings/brightpath-landscaping"
+  ],
+  "gathered": "FICTIONAL SAMPLE DATA invented for the Reviewsmith demo on Dec 6, 2026. Not a real business, not real reviews.",
+  "notes": "Demo only. Do not use for outreach."
+}

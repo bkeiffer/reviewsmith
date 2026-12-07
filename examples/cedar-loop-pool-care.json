@@ -1,0 +1,66 @@
+{
+  "slug": "cedar-loop-pool-care",
+  "business_name": "Cedar Loop Pool Care",
+  "trade": "pool service",
+  "city": "Millford Crossing",
+  "phone": "(555) 010-0142",
+  "public_email": null,
+  "website": null,
+  "facebook_url": null,
+  "tagline": "Weekly pool care for Millford Crossing and the creek-side neighborhoods",
+  "service_area": "Millford Crossing and nearby creek-side neighborhoods",
+  "address": "100 Example Yard, Millford Crossing",
+  "hours": "Mon-Fri 7am-5pm",
+  "brand": {
+    "logo": null,
+    "logo_source": null,
+    "colors": {
+      "primary": "#0b5d8a",
+      "soft": "#e8f6fb",
+      "accent": "#f2a900"
+    },
+    "colors_source": "sample palette for this fictional example"
+  },
+  "rating": {
+    "value": 4.8,
+    "count": 27,
+    "source": "Sample listing",
+    "url": "https://example.com/listings/cedar-loop-pool-care"
+  },
+  "other_ratings": [],
+  "reviews": [
+    {
+      "quote": "They come every Tuesday without fail, and the water has stayed clear all summer.",
+      "name": "Maya K.",
+      "source": "Sample review",
+      "url": "https://example.com/listings/cedar-loop-pool-care",
+      "date": "Jun 2026"
+    },
+    {
+      "quote": "Fixed a noisy pump the same afternoon I called. Explained the parts so I knew what I was paying for.",
+      "name": "Owen R.",
+      "source": "Sample review",
+      "url": "https://example.com/listings/cedar-loop-pool-care",
+      "date": "Apr 2026"
+    },
+    {
+      "quote": "We hired them after a green-pool mess. By the weekend it looked like a hotel pool again.",
+      "name": "Priya S.",
+      "source": "Sample review",
+      "url": "https://example.com/listings/cedar-loop-pool-care",
+      "date": "Aug 2025"
+    }
+  ],
+  "services": [
+    "Weekly pool cleaning",
+    "Chemical balancing",
+    "Green-to-clear recovery",
+    "Pump and filter repair",
+    "Seasonal openings and closings"
+  ],
+  "sources": [
+    "https://example.com/listings/cedar-loop-pool-care"
+  ],
+  "gathered": "FICTIONAL SAMPLE DATA invented for the Reviewsmith demo on Dec 6, 2026. Not a real business, not real reviews.",
+  "notes": "Demo only. Do not use for outreach."
+}

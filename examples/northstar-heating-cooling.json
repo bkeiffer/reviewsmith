@@ -1,0 +1,66 @@
+{
+  "slug": "northstar-heating-cooling",
+  "business_name": "Northstar Heating & Cooling",
+  "trade": "HVAC",
+  "city": "West Hollow",
+  "phone": "(555) 010-0188",
+  "public_email": null,
+  "website": null,
+  "facebook_url": null,
+  "tagline": "Honest heating and cooling repair in West Hollow",
+  "service_area": "West Hollow and the north ridge",
+  "address": "42 Sample Street, West Hollow",
+  "hours": "Mon-Sat 8am-6pm",
+  "brand": {
+    "logo": null,
+    "logo_source": null,
+    "colors": {
+      "primary": "#1d4ed8",
+      "soft": "#e8eefc",
+      "accent": "#f97316"
+    },
+    "colors_source": "sample palette for this fictional example"
+  },
+  "rating": {
+    "value": 4.7,
+    "count": 41,
+    "source": "Sample listing",
+    "url": "https://example.com/listings/northstar-heating-cooling"
+  },
+  "other_ratings": [],
+  "reviews": [
+    {
+      "quote": "Heater died on a Friday night and they still came out. House was warm again before midnight.",
+      "name": "Chris D.",
+      "source": "Sample review",
+      "url": "https://example.com/listings/northstar-heating-cooling",
+      "date": "Jan 2026"
+    },
+    {
+      "quote": "Quoted a fair price for a new air conditioner and actually stuck to it. No surprise fees on the invoice.",
+      "name": "Elena M.",
+      "source": "Sample review",
+      "url": "https://example.com/listings/northstar-heating-cooling",
+      "date": "Jul 2025"
+    },
+    {
+      "quote": "They found a simple thermostat issue after two other shops wanted to replace the whole system.",
+      "name": "Jonah P.",
+      "source": "Sample review",
+      "url": "https://example.com/listings/northstar-heating-cooling",
+      "date": "Sep 2026"
+    }
+  ],
+  "services": [
+    "Furnace and heat pump repair",
+    "Air conditioner repair and replacement",
+    "Seasonal tune-ups",
+    "Duct inspection",
+    "Emergency after-hours service"
+  ],
+  "sources": [
+    "https://example.com/listings/northstar-heating-cooling"
+  ],
+  "gathered": "FICTIONAL SAMPLE DATA invented for the Reviewsmith demo on Dec 6, 2026. Not a real business, not real reviews.",
+  "notes": "Demo only. Do not use for outreach."
+}
