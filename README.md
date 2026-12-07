@@ -9,6 +9,11 @@ Small service businesses (pool cleaners, roofers, HVAC, landscapers) often have 
 - **Optional Grok polish.** Set `XAI_API_KEY` and the xAI API rewrites only the tagline and one hero sentence. Without a key it falls back to template copy.
 - **Reviews are never rewritten.** Quotes are rendered verbatim, attributed by first name + last initial with a link to the source.
 
+![Reviewsmith demo, fictional Cedar Loop Pool Care example](docs/demo.gif)
+
+_A 42-second walkthrough of a **fictional** example: the business.json, the CLI build, then the desktop and mobile preview. [MP4 version](docs/demo.mp4) (H.264)._
+
+
 ![Cedar Loop Pool Care mockup, desktop (fictional example)](docs/screenshots/cedar-loop-pool-care-desktop.png)
 
 <p>
