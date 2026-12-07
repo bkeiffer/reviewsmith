@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/reviewsmith/business.schema.json",
+  "title": "Reviewsmith business input",
+  "description": "Public facts about one local service business. Everything here should come from public pages; never invent reviews, ratings or contact details.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["slug", "business_name", "trade", "city", "phone", "service_area", "services", "reviews", "sources"],
+  "properties": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 80,
+      "description": "Folder-safe id, lowercase with hyphens."
+    },
+    "business_name": { "type": "string", "minLength": 2, "maxLength": 100 },
+    "trade": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 40,
+      "description": "Short lowercase trade label used in copy, e.g. 'pool service', 'roofing', 'HVAC'."
+    },
+    "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+    "phone": {
+      "type": "string",
+      "pattern": "^\\(?\\d{3}\\)?[ .-]?\\d{3}[ .-]?\\d{4}$",
+      "description": "Public business phone, US format."
+    },
+    "public_email": { "type": ["string", "null"], "maxLength": 120, "description": "Only if the business publishes it. Null otherwise." },
+    "website": { "type": ["string", "null"], "pattern": "^https?://", "description": "Their current site, if any." },
+    "facebook_url": { "type": ["string", "null"], "pattern": "^https://" },
+    "tagline": { "type": ["string", "null"], "maxLength": 160 },
+    "service_area": { "type": "string", "minLength": 2, "maxLength": 160 },
+    "address": { "type": ["string", "null"], "maxLength": 160 },
+    "hours": { "type": ["string", "null"], "maxLength": 120 },
+    "brand": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "logo": {
+          "type": ["string", "null"],
+          "description": "Path to a logo image, relative to this JSON file. Null uses a text wordmark."
+        },
+        "logo_source": { "type": ["string", "null"], "description": "Where the logo came from (public page)." },
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["primary"],
+          "properties": {
+            "primary": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+            "soft": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+            "accent": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+          }
+        },
+        "colors_source": { "type": ["string", "null"] }
+      }
+    },
+    "rating": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["value", "count", "source", "url"],
+      "properties": {
+        "value": { "type": "number", "minimum": 1, "maximum": 5 },
+        "count": { "type": "integer", "minimum": 1 },
+        "source": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "url": { "type": "string", "pattern": "^https://" }
+      }
+    },
+    "other_ratings": { "type": "array", "items": { "type": "string", "maxLength": 80 } },
+    "reviews": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "description": "Verbatim public reviews. Attribute by first name + last initial exactly as the source shows it.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["quote", "name", "source"],
+        "properties": {
+          "quote": { "type": "string", "minLength": 10, "maxLength": 400 },
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z.'\\- ]{0,22}$",
+            "description": "First name + last initial, e.g. 'Crystal P.'"
+          },
+          "source": { "type": "string", "minLength": 2, "maxLength": 40 },
+          "url": { "type": ["string", "null"], "pattern": "^https://" },
+          "date": { "type": ["string", "null"], "maxLength": 20 }
+        }
+      }
+    },
+    "services": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": { "type": "string", "minLength": 2, "maxLength": 80 }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^https://" },
+      "description": "Public pages the facts came from."
+    },
+    "gathered": { "type": ["string", "null"], "description": "When and how the data was collected." },
+    "notes": { "type": ["string", "null"], "description": "Internal notes. Never rendered into the site or pitch." }
+  }
+}
