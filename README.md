@@ -18,7 +18,7 @@ Small service businesses (pool cleaners, roofers, HVAC, landscapers) often have 
 
 _These screenshots are generated from the three **fictional** example inputs in [`examples/`](examples/). The companies, reviews, ratings, addresses and `555-01xx` phone numbers were invented for the demo. They are not real businesses._
 
-A hosted copy of the three fictional previews lives at [reviewsmith.github.io/reviewsmith](https://reviewsmith.github.io/reviewsmith/).
+A hosted copy of the three fictional previews lives at [bkeiffer.github.io/reviewsmith](https://bkeiffer.github.io/reviewsmith/).
 
 ## Quickstart
 
