@@ -25,6 +25,8 @@ _These screenshots are generated from the three **fictional** example inputs in 
 
 A hosted copy of the three fictional previews lives at [bkeiffer.github.io/reviewsmith](https://bkeiffer.github.io/reviewsmith/).
 
+Sibling project: [FeedGuard](https://github.com/bkeiffer/feedguard) checks a Shopify store's public product data against Google's product data spec.
+
 ## Quickstart
 
 ```bash
