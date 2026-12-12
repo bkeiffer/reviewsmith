@@ -6,7 +6,7 @@ Small service businesses (pool cleaners, roofers, HVAC, landscapers) often have 
 
 - **Zero dependencies.** Pure Python 3.9+ standard library. No paid service required.
 - **Deterministic by default.** The same input always gives the same page.
-- **Optional Grok polish.** Set `XAI_API_KEY` and the xAI API rewrites only the tagline and one hero sentence. Without a key it falls back to template copy.
+- **Grok where it helps.** With your own `XAI_API_KEY`, Grok drafts the hero copy, a personal pitch opener and review themes ([how Grok is used](#how-grok-is-used)). Without a key it falls back to template copy, and a no-key demo mode replays saved real output.
 - **Reviews are never rewritten.** Quotes are rendered verbatim, attributed by first name + last initial with a link to the source.
 
 ![Reviewsmith demo, fictional Cedar Loop Pool Care example](docs/demo.gif)
@@ -65,7 +65,7 @@ CHROME=/path/to/chromium scripts/screenshots.sh
 Tests:
 
 ```bash
-python -m unittest discover -s tests -t . -v
+python3 -m unittest discover -s tests -t . -v
 ```
 
 ## Input format
@@ -94,16 +94,63 @@ The checked-in examples are fictional. For a real business, copy a quote exactly
 
 The schema rejects empty review lists, full-name attribution, unknown fields, bad colours and bad phone numbers.
 
-## Optional: Grok API copy polish
+## How Grok is used
+
+Reviewsmith calls the **xAI (Grok) API** at two points of the pipeline. Both are optional, both run only on the machine that holds your key, and both are checked by plain Python before anything reaches a page or a pitch.
+
+![Grok steps, fictional example](docs/grok-demo.gif)
+
+_The terminal scenes are built from the real saved replies and token counts in [`examples/grok-samples/`](examples/grok-samples/) plus a real offline replay run ([`scripts/make_grok_demo_gif.py`](scripts/make_grok_demo_gif.py) regenerates the GIF). The business is **fictional**._
+
+| | |
+|---|---|
+| **Model** | `grok-4.20-0309-non-reasoning` by default (the cheapest current text model on xAI when this was written, so no hidden reasoning tokens). Override with `XAI_MODEL`. |
+| **Endpoint** | The OpenAI-compatible `POST https://api.x.ai/v1/chat/completions` with schema-constrained JSON output (`response_format: json_schema`). Override with `XAI_BASE_URL`. |
+| **Key handling** | Read from the `XAI_API_KEY` environment variable of whoever runs the CLI (bring your own key). It is never written to a file, a sample, or a log, and never sent to a browser. The GitHub Pages demo is static and cannot call the API. |
+| **Cost** | See [Cost per run](#cost-per-run). |
+
+### Step 1: site copy (`polish.py`, on whenever `XAI_API_KEY` is set)
+
+Grok writes the hero sentence (and the tagline, unless the business already has its own). **Sent:** business name, trade, city, service area. **Not sent:** reviews, phone, email, address.
+Prompt (abridged): _"Write copy for a small local business website. Business: {name} ({trade}) in {city}. Reply with JSON only… tagline: at most 80 characters, plain and specific, no hype, no claims about awards, years in business, licensing or prices. hero_sub: one sentence, at most 140 characters, mentioning the service area… Use only the facts above. Do not invent facts, and do not say who the customers are or how good the work is."_
+
+### Step 2: pitch opener and review themes (`assist.py`, opt-in with `--grok-pitch`)
+
+Grok reads the numbered review quotes already in your input file and returns (a) **one opener sentence** for the outreach message ("Customers appreciate how…") and (b) up to **three short theme labels**, each pointing at the review that supports it. The opener goes in front of the chat and email drafts; the labels show as chips above the reviews.
+**Sent:** business name, trade, city, services, the review quotes in your file. Only use reviews you are allowed to use; the checked-in examples are fictional.
+
+### Guardrails (all enforced in code, covered by tests)
+
+- **Reviews are never rewritten.** Grok only ever sees them; the page prints every quote verbatim from your JSON file.
+- **Replies must validate.** Wrong shape, too long, HTML, any digit, quotation marks, exclamation marks, or words like _best, award, licensed, insured, guarantee, years, only, free_ (and, for site copy, claims such as _professional, quality, residential, businesses_) make Reviewsmith drop the reply and use the template copy. A failed or offline call never breaks a build.
+- **Themes must be grounded.** A theme label must share a word with the review it cites and cite a real, unused review number, or it is dropped. (In the saved run, Grok proposed three themes for the Cedar Loop example and the check kept two.)
+- **Previews, not endorsements.** The "preview, not a live site" ribbon stays, and the page footer says the copy was drafted by Grok. Every pitch is a draft a human reads before sending. The pitch file says when its opener came from Grok.
+- **Stale samples are ignored.** Saved samples carry a SHA-256 of the exact input file; edit the business and the sample stops applying.
+
+### Try it with your own key
 
 ```bash
-export XAI_API_KEY=...            # from console.x.ai (API calls are billed per token)
-export XAI_MODEL=grok-4.7         # optional, default grok-4.7
-python -m reviewsmith build-all examples --out out
-python -m reviewsmith build-all examples --out out --no-polish   # force template copy
+export XAI_API_KEY=...                       # console.x.ai, billed per token
+python3 -m reviewsmith build-all examples --out out --grok-pitch
+# prints: grok usage: 6 API call(s), 2780 prompt + 404 completion tokens, $0.0029 (cost as reported by the API; ...)
+python3 -m reviewsmith build-all examples --out out --grok-pitch --save-grok my-samples   # keep the replies
 ```
 
-What is sent: the business name, trade, city and service area. What is **not** sent: reviews, phone numbers, emails. The reply must be valid JSON within length limits, or the build silently uses the template copy. One business costs a few hundred tokens. If a business already has its own public tagline, that tagline is kept.
+### Demo mode: saved real output, no key
+
+```bash
+python3 -m reviewsmith build-all examples --out out --replay-grok examples/grok-samples
+```
+
+The files in [`examples/grok-samples/`](examples/grok-samples/) are real replies from one live run on 2026-12-11 for the three fictional examples, saved with their token usage. They are labeled **SAMPLE OUTPUT** in the file, in the CLI manifest (`grok-sample`), and in the page footer. The hosted demo pages at [bkeiffer.github.io/reviewsmith](https://bkeiffer.github.io/reviewsmith/) were built this way.
+
+### Cost per run
+
+Numbers are from the saved live run (3 fictional businesses, both steps, 6 API calls): **2,780 prompt + 404 completion tokens in total, $0.0029 as reported by the API** (its `cost_in_usd_ticks` field), so about **$0.001 per business**. Step 1 alone is roughly 370 prompt + 40 completion tokens per business; step 2 roughly 555 + 95. At list price ($1.25 per 1M input, $2.50 per 1M output tokens) that is well under a tenth of a cent per call; the API's own figure is a little lower when part of the prompt is cached. Prices change, so check [console.x.ai](https://console.x.ai).
+
+### Why not a live demo on the web page?
+
+A static page cannot hold a secret key, and a key in client-side code is a leaked key. So the live path is a CLI that uses the caller's own key, and the web demo replays saved output. If you later put this behind a serverless function, keep `XAI_API_KEY` in that function's secret store, rate-limit it, and keep the same validators in front of the model reply.
 
 ## Responsible use (please read)
 
@@ -119,28 +166,30 @@ What is sent: the business name, trade, city and service area. What is **not** s
 ```
 business.json ──validate──▶ render.py ──▶ out/<slug>/index.html
                    │            ▲
-                   │       polish.py (optional Grok API, falls back to template)
+                   │       polish.py (Grok: hero copy, falls back to template)
                    └──────▶ pitch.py ──▶ out/<slug>/pitch.md
+                                ▲
+                          assist.py (Grok: opener + themes, opt-in)
 ```
 
 - `reviewsmith/schema.py`: small JSON Schema validator for the subset the schema uses (cross-checked against `jsonschema` in tests when installed).
 - `reviewsmith/render.py`: palette derivation (readable text on any brand colour), logo embedding, HTML escaping.
 - `reviewsmith/pitch.py`: picks the shortest strong review already in your file, never writes new ones.
-- `reviewsmith/polish.py`: opt-in Grok step with strict validation and a safe fallback.
+- `reviewsmith/polish.py`, `reviewsmith/assist.py`: the two Grok steps, each with a prompt builder, a validator and a safe fallback. `reviewsmith/grok.py`: shared client, usage ledger and saved-sample replay.
 
 ## Built with Grok
 
-Reviewsmith's first version was written and tested by **Grok Bot** working from a human-written plan, and the project is meant to grow with Grok Build and the Grok API:
+Reviewsmith's first version was written and tested by **Grok Bot** working from a human-written plan, and Grok is now part of what the tool does:
 
 - **Grok Bot** wrote the schema, generator, tests and screenshots, and researched the public example data.
-- **Grok API (optional):** the polish step above calls `https://api.x.ai/v1/chat/completions`. It is off unless you set `XAI_API_KEY`.
+- **Grok API (v0.2):** hero copy, pitch openers and review themes, with guardrails, real token accounting and replayable sample output. See [How Grok is used](#how-grok-is-used).
 - **Next:** a Grok-powered chat widget for the generated sites and a review-source importer.
 
 Human review is required for every pitch before anything is sent.
 
 ## Status and roadmap
 
-Early (v0.1). Done: schema, generator, pitch drafts, optional polish, tests, screenshots. Planned: more trade templates, per-business logo/colour extraction helper, one-click static hosting recipe, chat-widget add-on.
+Early (v0.2). Done: schema, generator, pitch drafts, Grok copy/opener/themes with replayable samples, tests, screenshots. Planned: more trade templates, per-business logo/colour extraction helper, one-click static hosting recipe, chat-widget add-on.
 
 ## License
 
