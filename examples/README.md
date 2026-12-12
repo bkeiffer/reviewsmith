@@ -14,3 +14,5 @@ python -m reviewsmith build-all examples --out out
 ```
 
 Do not send these previews to anyone as if they were a real business. If you want to generate a preview for a real company, create a new JSON file from public facts you actually collected, and keep that file out of this public repo until the owner agrees.
+
+`grok-samples/` holds **sample output** from a real run of the Grok steps on these fictional businesses (replies plus token usage). See "How Grok is used" in the main README. Replay it with `--replay-grok examples/grok-samples`; no API key needed.
