@@ -119,6 +119,8 @@ ul.svc li{background:var(--soft);border-left:5px solid var(--acc);padding:12px 1
 .rev{margin:0 0 12px;background:#fff;border:1px solid #e1e8ef;border-left:5px solid var(--acc);border-radius:12px;padding:14px 16px}
 .rev blockquote{margin:4px 0 8px;font-size:17px}
 .rev figcaption{font-size:13px;color:var(--mut)}
+.themes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.themes li{background:var(--soft);color:var(--pri);font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px}
 .fine{font-size:12px;color:var(--mut);margin:8px 0 0}
 ul.info{list-style:none;padding:0;margin:0}
 ul.info li{padding:8px 0;border-bottom:1px dashed #e2e8ef}
@@ -173,7 +175,12 @@ def render_site(
     src_note = "Quoted as written from public customer reviews"
     if r:
         src_note += f' on <a href="{E(r["url"])}">{E(r["source"])}</a>'
-    reviews_html = f'<section id="reviews"><h2>What customers say</h2>{"".join(review_items)}<p class="fine">{src_note}.</p></section>'
+    themes = copy.get("themes") or []
+    themes_html = ""
+    if themes:
+        chips = "".join(f"<li>{E(t['label'])}</li>" for t in themes)
+        themes_html = f'<ul class="themes" aria-label="Themes in the reviews">{chips}</ul>'
+    reviews_html = f'<section id="reviews"><h2>What customers say</h2>{themes_html}{"".join(review_items)}<p class="fine">{src_note}.</p></section>'
 
     info = []
     if data.get("address"):
@@ -185,6 +192,9 @@ def render_site(
     if data.get("public_email"):
         info.append(f'<li><b>Email</b> <a href="mailto:{E(data["public_email"])}">{E(data["public_email"])}</a></li>')
 
+    grok_note = ""
+    if copy.get("grok_model"):
+        grok_note = f" Tagline{' and review themes' if themes else ''} drafted by Grok ({E(copy['grok_model'])}){' as saved sample output' if copy.get('grok_sample') else ''}."
     doc = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -203,6 +213,6 @@ def render_site(
 <p class="fine">Preview only. The form is not connected.</p></section>
 <section id="find"><h2>Find us</h2><ul class="info">{''.join(info)}</ul></section>
 </main>
-<footer>© {E(name)} · Preview built from public information. Nothing here is endorsed by {E(name)} until they approve it.</footer>
+<footer>© {E(name)} · Preview built from public information. Nothing here is endorsed by {E(name)} until they approve it.{grok_note}</footer>
 </body></html>"""
     return doc

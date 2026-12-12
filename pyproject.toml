@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reviewsmith"
-version = "0.1.0"
+version = "0.2.0"
 description = "Turn a local business's public reviews and branding into a ready-to-show website mockup and pitch."
 readme = "README.md"
 license = { text = "MIT" }

@@ -8,7 +8,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from reviewsmith import cli, polish
+from reviewsmith import assist, cli, grok, polish
 from reviewsmith.pitch import PitchOptions, build_pitch, featured_review
 from reviewsmith.render import render_site
 from reviewsmith.schema import load_business, validate
@@ -171,6 +171,113 @@ class CliTests(unittest.TestCase):
             bad = Path(tmp) / "bad.json"
             bad.write_text("{}")
             self.assertEqual(cli.main(["validate", str(bad)]), 2)
+
+
+class AssistTests(unittest.TestCase):
+    def test_good_reply_passes(self):
+        d = sample()
+        out = assist.validate(d, {"opener": "Customers appreciate how reliably you keep pools clear", "themes": [{"label": "Reliable Tuesday visits", "review_index": 0}]})
+        self.assertTrue(out["opener"].endswith("."))
+        self.assertEqual(out["themes"][0]["review_index"], 0)
+
+    def test_bad_openers_rejected(self):
+        d = sample()
+        for bad in ["Voted best pool crew in town", "You have 20 happy customers", 'They said "wow" about you',
+                    "Licensed and insured pros", "So glad you exist!", "<b>hi</b>", "x" * 300, ""]:
+            self.assertIsNone(assist.validate(d, {"opener": bad, "themes": []}), bad)
+
+    def test_ungrounded_or_out_of_range_themes_dropped(self):
+        d = sample()
+        out = assist.validate(d, {"opener": "Customers like your reliable weekly service", "themes": [
+            {"label": "Lightning fast refunds", "review_index": 0},   # not in the cited review
+            {"label": "Reliable Tuesday visits", "review_index": 99},  # no such review
+            {"label": "Clear water", "review_index": 0},               # ok
+            {"label": "Clear summers", "review_index": 0},             # duplicate review index
+        ]})
+        self.assertEqual([t["label"] for t in out["themes"]], ["Clear water"])
+
+    def test_payload_numbers_reviews_and_asks_for_schema(self):
+        d = sample()
+        payload = assist.build_payload(d)
+        text = payload["messages"][0]["content"]
+        self.assertIn(d["reviews"][0]["quote"], text)
+        self.assertEqual(payload["response_format"]["type"], "json_schema")
+        self.assertNotIn(d["phone"], text)
+
+    def test_polish_rejects_unsupported_claims(self):
+        d = sample()
+        d["tagline"] = None
+        self.assertIsNone(polish.validate(d, {"tagline": "Professional pool care", "hero_sub": "Serving the area"}))
+        self.assertIsNone(polish.validate(d, {"tagline": "Pool care", "hero_sub": "Serving homes and businesses"}))
+        self.assertIsNotNone(polish.validate(d, {"tagline": "Pool care in town", "hero_sub": "Serving the creek side"}))
+
+
+class GrokReplayTests(unittest.TestCase):
+    SAMPLES = ROOT / "examples" / "grok-samples"
+
+    def test_saved_samples_are_labeled_and_match_inputs(self):
+        for p in EXAMPLES:
+            data = json.loads(p.read_text())
+            doc = grok.Samples(self.SAMPLES).load(data)
+            self.assertIsNotNone(doc, f"stale or missing sample for {p.name}")
+            self.assertTrue(doc["sample_output"] and doc["fictional_business"])
+            self.assertTrue(doc["notice"].startswith("SAMPLE OUTPUT"))
+            self.assertNotIn("sk-", json.dumps(doc))
+            self.assertIsNotNone(assist.validate(data, doc["calls"]["pitch_assist"]["reply"]))
+            for call in doc["calls"].values():
+                self.assertGreater(call["usage"]["prompt_tokens"], 0)
+
+    def test_stale_sample_is_ignored(self):
+        data = sample()
+        data["business_name"] = "Changed Name"
+        self.assertIsNone(grok.Samples(self.SAMPLES).load(data))
+
+    def test_replay_needs_no_key_and_no_network(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {}, clear=True), \
+                mock.patch("reviewsmith.grok.request", side_effect=AssertionError("network used")):
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = cli.main(["build-all", str(ROOT / "examples"), "--out", tmp, "--replay-grok", str(self.SAMPLES)])
+            self.assertEqual(rc, 0)
+            self.assertIn("no API calls", buf.getvalue())
+            manifest = json.loads((Path(tmp) / "manifest.json").read_text())
+            self.assertTrue(all(m["copy_mode"] == "grok-sample" and m["pitch_mode"] == "grok-sample" for m in manifest))
+            page = (Path(tmp) / "cedar-loop-pool-care" / "index.html").read_text()
+            self.assertIn("saved sample output", page)
+            self.assertIn('class="themes"', page)
+
+    def test_reviews_stay_verbatim_when_grok_is_used(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {}, clear=True):
+            with redirect_stdout(io.StringIO()):
+                cli.main(["build", str(EXAMPLES[0]), "--out", tmp, "--replay-grok", str(self.SAMPLES)])
+            data = json.loads(EXAMPLES[0].read_text())
+            page = (Path(tmp) / data["slug"] / "index.html").read_text()
+            import html as _h
+            for rv in data["reviews"]:
+                self.assertIn(_h.escape(rv["quote"]), page)
+
+    def test_live_run_records_usage_and_saves_samples(self):
+        calls = []
+
+        def fake(payload):
+            calls.append(payload)
+            if "opener" in payload["messages"][0]["content"]:
+                body = '{"opener": "Customers like your steady weekly service", "themes": [{"label": "Weekly service", "review_index": 0}]}'
+            else:
+                body = '{"tagline": "Pool care in town", "hero_sub": "Serving the creek side"}'
+            return {"model": "m", "choices": [{"message": {"content": body}}],
+                    "usage": {"prompt_tokens": 100, "completion_tokens": 20, "cost_in_usd_ticks": 5_000_000}}
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"XAI_API_KEY": "test-key"}), \
+                mock.patch("reviewsmith.grok.request", fake):
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = cli.main(["build", str(EXAMPLES[0]), "--out", tmp, "--grok-pitch", "--save-grok", str(Path(tmp) / "s")])
+            self.assertEqual(rc, 0)
+            self.assertIn("2 API call(s), 200 prompt + 40 completion tokens, $0.0010", buf.getvalue())
+            saved = json.loads(next((Path(tmp) / "s").glob("*.json")).read_text())
+            self.assertEqual(set(saved["calls"]), {"copy", "pitch_assist"})
+            self.assertNotIn("test-key", json.dumps(saved))
 
 
 if __name__ == "__main__":

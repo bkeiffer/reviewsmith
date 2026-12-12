@@ -28,8 +28,11 @@ def featured_review(data: dict) -> dict:
     return min(pool, key=lambda r: len(r["quote"]))
 
 
-def build_pitch(data: dict, opt: PitchOptions | None = None) -> dict:
-    """Return {'chat':..., 'sms':..., 'email_subject':..., 'email_body':..., 'review_used':...}."""
+def build_pitch(data: dict, opt: PitchOptions | None = None, opener: str | None = None) -> dict:
+    """Return {'chat':..., 'sms':..., 'email_subject':..., 'email_body':..., 'review_used':...}.
+
+    `opener` is an optional validated one-sentence intro drafted by Grok (see assist.py).
+    """
     opt = opt or PitchOptions()
     name = data["business_name"]
     rv = featured_review(data)
@@ -41,8 +44,9 @@ def build_pitch(data: dict, opt: PitchOptions | None = None) -> dict:
     price = f"${opt.price}"
     city = city_short(data["city"])
 
+    lead = f"{opener} " if opener else ""
     chat = (
-        f"Hi {name} team, {opt.sender_name} here, a local web designer. I made a one-page website preview "
+        f"Hi {name} team, {opt.sender_name} here, a local web designer. {lead}I made a one-page website preview "
         f"for {name} from your public info and reviews: {opt.preview_link} (preview only, not live). "
         f"{rating_bit}A customer wrote: {quote}. "
         f"If you like it, I can build the real version with your logo and photos for {price} one time, "
@@ -59,7 +63,7 @@ def build_pitch(data: dict, opt: PitchOptions | None = None) -> dict:
     subject = f"A website preview for {name}"
     body = (
         f"Hi {name} team,\n\n"
-        f"I built a one-page website preview for {name} in {city} using your public details and real customer reviews. "
+        f"{lead}I built a one-page website preview for {name} in {city} using your public details and real customer reviews. "
         f"{rating_bit}A customer wrote: {quote}.\n\n"
         f"Preview (not live): {opt.preview_link}\n\n"
         f"If you like it, I can build the real version with your logo, photos and prices for {price} one time. "
@@ -77,7 +81,7 @@ def build_pitch(data: dict, opt: PitchOptions | None = None) -> dict:
     }
 
 
-def pitch_markdown(data: dict, pitch: dict) -> str:
+def pitch_markdown(data: dict, pitch: dict, opener_by_grok: bool = False) -> str:
     rv = pitch["review_used"]
     return (
         f"# Pitch: {data['business_name']}\n\n"
@@ -87,4 +91,5 @@ def pitch_markdown(data: dict, pitch: dict) -> str:
         f"## Text (SMS)\n{pitch['sms']}\n\n"
         f"## Email\n**Subject:** {pitch['email_subject']}\n\n{pitch['email_body']}\n"
         f"---\nReview quoted: {rv['name']} / {rv['source']}.\n"
+        + ("Opening sentence drafted by Grok and checked by Reviewsmith's guardrails. Read it before sending.\n" if opener_by_grok else "")
     )
